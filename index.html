@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Runway Royale — Realistic Makeup & Fashion Showdown</title>
+  <style>
+    :root {
+      --bg-dark: #0e0d11;
+      --panel: #17151d;
+      --panel-light: #221f2b;
+      --gold: #d8b46a;
+      --gold-bright: #f3d796;
+      --text: #f5f2eb;
+      --muted: #a39da9;
+      --border: rgba(216, 180, 106, 0.22);
+      --accent: #b85d79;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #201a28 0%, var(--bg-dark) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(14, 13, 17, 0.85);
+      backdrop-filter: blur(10px);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.5rem;
+      letter-spacing: 2px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      display: block;
+      color: var(--muted);
+      letter-spacing: 3px;
+      font-family: system-ui, sans-serif;
+    }
+
+    .theme-banner {
+      background: linear-gradient(135deg, rgba(216,180,106,0.16), rgba(184,93,121,0.14));
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .theme-banner small {
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-size: 0.68rem;
+      display: block;
+    }
+
+    .theme-banner strong {
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .mode-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .btn-outline.active, .btn-outline:hover {
+      background: rgba(216, 180, 106, 0.18);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #b98f41);
+      color: #14110c;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      box-shadow: 0 6px 20px rgba(216, 180, 106, 0.25);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    @media (max-width: 880px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* Stage / Model Preview */
+    .stage-card {
+      background: linear-gradient(180deg, #1d1926 0%, #110f16 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-card::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(243,215,150,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .model-badge {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .model-svg-wrap {
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 320 / 480;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .model-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 18px 25px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Studio Controls */
+    .studio-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--panel-light);
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(216,180,106,0.25), rgba(216,180,106,0.1));
+      color: var(--gold-bright);
+      border: 1px solid var(--gold);
+    }
+
+    .control-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .group-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.18);
+      position: relative;
+    }
+
+    .swatch.selected {
+      border-color: var(--gold-bright);
+      transform: scale(1.12);
+      box-shadow: 0 0 12px rgba(243, 215, 150, 0.55);
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: var(--panel-light);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    .choice-btn.selected {
+      border-color: var(--gold);
+      background: rgba(216, 180, 106, 0.14);
+      color: var(--gold-bright);
+    }
+
+    .studio-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Runway Battle Overlay */
+    #runway-screen {
+      display: none;
+      max-width: 1120px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+    }
+
+    .runway-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .runway-header h2 {
+      font-family: Georgia, serif;
+      font-size: 2rem;
+      color: var(--gold-bright);
+      letter-spacing: 1px;
+    }
+
+    .runway-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 760px) {
+      .runway-grid { grid-template-columns: 1fr; }
+    }
+
+    .competitor-card {
+      background: linear-gradient(180deg, #211c2b 0%, #121017 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: transform 0.3s ease;
+    }
+
+    .competitor-card.winner {
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 0 35px rgba(216, 180, 106, 0.28);
+    }
+
+    .winner-ribbon {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: linear-gradient(135deg, var(--gold-bright), #b98f41);
+      color: #14110c;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .score-breakdown {
+      width: 100%;
+      margin-top: 14px;
+      background: rgba(0,0,0,0.28);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .score-row strong { color: var(--text); }
+
+    .total-score {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.15rem;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .runway-actions {
+      text-align: center;
+      margin-top: 26px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    Runway Royale
+    <span>Couture &amp; Makeup Studio</span>
+  </div>
+
+  <div class="theme-banner">
+    <small>Competition Theme</small>
+    <strong id="theme-title">Parisian Red Carpet Gala</strong>
+  </div>
+
+  <div class="mode-controls">
+    <button class="btn-outline active" id="mode-ai" onclick="setMode('ai')">1P vs AI Rival</button>
+    <button class="btn-outline" id="mode-2p" onclick="setMode('2p')">2P Style Both</button>
+  </div>
+</header>
+
+<!-- STUDIO SCREEN -->
+<main id="studio-screen">
+  <section class="stage-card">
+    <div class="model-badge" id="active-model-label">Opponent 1 — Your Model</div>
+    <div class="model-svg-wrap" id="studio-preview"></div>
+  </section>
+
+  <section class="studio-card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('makeup', this)">Makeup</button>
+      <button class="tab-btn" onclick="switchTab('hair', this)">Hairstyle</button>
+      <button class="tab-btn" onclick="switchTab('outfit', this)">Couture</button>
+      <button class="tab-btn" onclick="switchTab('jewelry', this)">Jewelry</button>
+    </div>
+
+    <div class="control-groups" id="controls-container"></div>
+
+    <div class="studio-footer">
+      <button class="btn-outline" onclick="randomizeCurrent()">Auto-Style Look</button>
+      <button class="btn-gold" id="next-step-btn" onclick="proceedCompetition()">Enter Runway Showdown →</button>
+    </div>
+  </section>
+</main>
+
+<!-- RUNWAY SHOWDOWN SCREEN -->
+<section id="runway-screen">
+  <div class="runway-header">
+    <h2 id="winner-headline">Runway Showdown Results</h2>
+    <p style="color: var(--muted); margin-top: 6px;" id="theme-judge-note"></p>
+  </div>
+
+  <div class="runway-grid">
+    <div class="competitor-card" id="card-m1">
+      <div class="model-badge">Opponent 1</div>
+      <div class="model-svg-wrap" id="runway-m1"></div>
+      <div class="score-breakdown" id="scores-m1"></div>
+    </div>
+
+    <div class="competitor-card" id="card-m2">
+      <div class="model-badge" id="m2-label">Opponent 2 (AI Rival)</div>
+      <div class="model-svg-wrap" id="runway-m2"></div>
+      <div class="score-breakdown" id="scores-m2"></div>
+    </div>
+  </div>
+
+  <div class="runway-actions">
+    <button class="btn-gold" onclick="startNewCompetition()">New Theme &amp; Rematch</button>
+  </div>
+</section>
+
+<script>
+  // --- FASHION & MAKEUP CATALOG ---
+  const THEMES = [
+    {
+      name: "Parisian Red Carpet Gala",
+      desc: "Judges favor dramatic evening gowns, ruby/velvet tones, winged liner, and diamond elegance.",
+      favOutfits: ["gown", "velvet"],
+      favDressColors: ["#8e1c2b", "#18181f", "#143d32", "#c8a256"],
+      favLipColors: ["#9b1b30", "#6e1423", "#b84a55"],
+      favJewelry: ["diamonds", "tiara"]
+    },
+    {
+      name: "Milan Golden Hour Couture",
+      desc: "Judges favor sleek structured tailoring, warm bronze/champagne tones, and golden glow.",
+      favOutfits: ["blazer", "silk"],
+      favDressColors: ["#c8a256", "#e6d5c3", "#6b3e2e", "#18181f"],
+      favLipColors: ["#b56c58", "#c27c6a", "#9b1b30"],
+      favJewelry: ["gold", "pearls"]
+    },
+    {
+      name: "Royal Sapphire Ball",
+      desc: "Judges favor regal silhouettes, deep sapphire or emerald fabrics, smoky eyeshadow, and pearls or tiaras.",
+      favOutfits: ["gown", "silk"],
+      favDressColors: ["#1b3668", "#143d32", "#472159", "#d6dce8"],
+      favLipColors: ["#a83d58", "#8f2c44", "#c27c6a"],
+      favJewelry: ["tiara", "pearls", "diamonds"]
+    }
+  ];
+
+  const SKIN_TONES = [
+    { name: "Porcelain", base: "#f5d6c6", shadow: "#d8ab96" },
+    { name: "Warm Ivory", base: "#ecc2a8", shadow: "#c99475" },
+    { name: "Golden Honey", base: "#d69e78", shadow: "#ae734e" },
+    { name: "Caramel", base: "#b47852", shadow: "#8b5434" },
+    { name: "Deep Espresso", base: "#7b4c33", shadow: "#522e1c" }
+  ];
+
+  const EYE_SHADOWS = [
+    { name: "Natural Nude", color: "#b88a76", opacity: 0.35 },
+    { name: "Smoky Charcoal", color: "#2d2833", opacity: 0.62 },
+    { name: "Rose Gold", color: "#c97a82", opacity: 0.55 },
+    { name: "Champagne Shimmer", color: "#dfb974", opacity: 0.52 },
+    { name: "Emerald Luxe", color: "#1d6352", opacity: 0.55 },
+    { name: "Plum Velvet", color: "#683359", opacity: 0.58 }
+  ];
+
+  const BLUSH_COLORS = [
+    { name: "Soft Peach", color: "#df887a" },
+    { name: "Rose Petal", color: "#d1667c" },
+    { name: "Warm Bronze", color: "#b06c4c" },
+    { name: "Berry Flush", color: "#a84461" }
+  ];
+
+  const LIP_COLORS = [
+    { name: "Nude Satin", color: "#c27c6a" },
+    { name: "Terracotta", color: "#b56c58" },
+    { name: "Classic Ruby", color: "#9b1b30" },
+    { name: "Deep Wine", color: "#6e1423" },
+    { name: "Rosewood", color: "#b84a55" },
+    { name: "Berry Glam", color: "#8f2c44" }
+  ];
+
+  const HAIR_STYLES = [
+    { id: "waves", name: "Hollywood Waves" },
+    { id: "chignon", name: "French Chignon" },
+    { id: "sleek", name: "Sleek Straight" },
+    { id: "bob", name: "Parisian Bob" }
+  ];
+
+  const HAIR_COLORS = [
+    { name: "Jet Black", main: "#1b191d", hi: "#3c3742" },
+    { name: "Espresso", main: "#3b2419", hi: "#664331" },
+    { name: "Honey Blonde", main: "#c49a59", hi: "#e6c68a" },
+    { name: "Auburn", main: "#7a301e", hi: "#ad5137" },
+    { name: "Platinum", main: "#d9d4cb", hi: "#f5f2eb" }
+  ];
+
+  const OUTFITS = [
+    { id: "gown", name: "Off-Shoulder Gown" },
+    { id: "silk", name: "Silk Halter Dress" },
+    { id: "blazer", name: "Couture Blazer" },
+    { id: "velvet", name: "V-Neck Velvet Gown" }
+  ];
+
+  const DRESS_COLORS = [
+    { name: "Noir Black", color: "#18181f" },
+    { name: "Crimson Red", color: "#8e1c2b" },
+    { name: "Champagne", color: "#c8a256" },
+    { name: "Emerald", color: "#143d32" },
+    { name: "Royal Sapphire", color: "#1b3668" },
+    { name: "Plum Couture", color: "#472159" },
+    { name: "Pearl Ivory", color: "#e6d5c3" }
+  ];
+
+  const JEWELRY = [
+    { id: "none", name: "Minimalist" },
+    { id: "diamonds", name: "Diamond Choker" },
+    { id: "pearls", name: "Pearl Drop Set" },
+    { id: "gold", name: "Layered Gold" },
+    { id: "tiara", name: "Crystal Tiara & Drops" }
+  ];
+
+  // --- STATE ---
+  let gameMode = "ai"; // "ai" or "2p"
+  let currentTheme = THEMES[0];
+  let activeModelIndex = 0; // 0 = Opponent 1, 1 = Opponent 2
+  let activeTab = "makeup";
+
+  function defaultLook(seed = 0) {
+    return {
+      skin: SKIN_TONES[seed % SKIN_TONES.length],
+      eyeshadow: EYE_SHADOWS[seed % EYE_SHADOWS.length],
+      liner: true,
+      blush: BLUSH_COLORS[seed % BLUSH_COLORS.length],
+      lip: LIP_COLORS[seed % LIP_COLORS.length],
+      gloss: true,
+      hairStyle: HAIR_STYLES[seed % HAIR_STYLES.length].id,
+      hairColor: HAIR_COLORS[seed % HAIR_COLORS.length],
+      outfit: OUTFITS[seed % OUTFITS.length].id,
+      dressColor: DRESS_COLORS[seed % DRESS_COLORS.length].color,
+      jewelry: JEWELRY[(seed + 1) % JEWELRY.length].id
+    };
+  }
+
+  let models = [defaultLook(1), defaultLook(2)];
+
+  // --- REALISTIC VECTOR PORTRAIT & COUTURE RENDERER ---
+  function renderModelSVG(look, uid) {
+    const s = look.skin;
+    const h = look.hairColor;
+
+    // Back hair geometry
+    let backHair = "";
+    if (look.hairStyle === "waves") {
+      backHair = `
+        <path d="M90,115 C75,180 70,275 88,345 C115,360 205,360 232,345 C250,275 245,180 230,115 Z" fill="url(#hairGrad-${uid})"/>
+        <path d="M88,190 C78,235 94,260 85,310" stroke="${h.hi}" stroke-width="6" fill="none" opacity="0.35" stroke-linecap="round"/>
+        <path d="M232,190 C242,235 226,260 235,310" stroke="${h.hi}" stroke-width="6" fill="none" opacity="0.35" stroke-linecap="round"/>
+      `;
+    } else if (look.hairStyle === "sleek") {
+      backHair = `<path d="M92,108 L80,350 L240,350 L228,108 Z" fill="url(#hairGrad-${uid})"/>`;
+    } else if (look.hairStyle === "bob") {
+      backHair = `<path d="M90,110 C82,170 84,220 96,245 C115,255 205,255 224,245 C236,220 238,170 230,110 Z" fill="url(#hairGrad-${uid})"/>`;
+    } else if (look.hairStyle === "chignon") {
+      backHair = `<circle cx="160" cy="64" r="34" fill="url(#hairGrad-${uid})"/>
+                  <ellipse cx="160" cy="54" rx="22" ry="9" fill="${h.hi}" opacity="0.28"/>`;
+    }
+
+    // Front hair framing
+    let frontHair = `
+      <path d="M94,142 C92,82 122,56 160,56 C198,56 228,82 226,142 C218,102 195,86 160,84 C125,86 102,102 94,142 Z" fill="url(#hairGrad-${uid})"/>
+      <path d="M108,82 C135,66 185,66 212,82" stroke="${h.hi}" stroke-width="4" fill="none" opacity="0.4" stroke-linecap="round"/>
+    `;
+
+    // Couture Outfit Geometry
+    let outfitSVG = "";
+    const dc = look.dressColor;
+    if (look.outfit === "gown") {
+      outfitSVG = `
+        <path d="M62,332 C85,314 128,325 160,334 C192,325 235,314 258,332 L280,480 L40,480 Z" fill="${dc}"/>
+        <path d="M62,332 C100,348 220,348 258,332 L252,358 C215,370 105,370 68,358 Z" fill="#ffffff" opacity="0.1"/>
+        <path d="M115,350 L98,480 M205,350 L222,480" stroke="#000000" stroke-width="10" opacity="0.16"/>
+      `;
+    } else if (look.outfit === "silk") {
+      outfitSVG = `
+        <path d="M138,266 L160,330 L182,266 L194,270 L176,336 L246,356 L264,480 L56,480 L74,356 L144,336 L126,270 Z" fill="${dc}"/>
+        <path d="M160,330 L160,480" stroke="#ffffff" stroke-width="18" opacity="0.08"/>
+      `;
+    } else if (look.outfit === "blazer") {
+      outfitSVG = `
+        <path d="M68,312 L126,286 L160,368 L194,286 L252,312 L274,480 L46,480 Z" fill="${dc}"/>
+        <polygon points="126,286 160,368 134,378 106,306" fill="#ffffff" opacity="0.14"/>
+        <polygon points="194,286 160,368 186,378 214,306" fill="#ffffff" opacity="0.14"/>
+        <circle cx="160" cy="404" r="5" fill="#d8b46a"/>
+        <circle cx="160" cy="436" r="5" fill="#d8b46a"/>
+      `;
+    } else {
+      // Velvet V-neck
+      outfitSVG = `
+        <path d="M74,310 L118,292 L160,382 L202,292 L246,310 L272,480 L48,480 Z" fill="${dc}"/>
+        <path d="M118,292 L160,382 L202,292" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.22"/>
+        <path d="M90,340 C130,410 190,410 230,340" fill="none" stroke="#000000" stroke-width="14" opacity="0.12"/>
+      `;
+    }
+
+    // Jewelry Geometry
+    let jewelrySVG = "";
+    if (look.jewelry === "diamonds") {
+      jewelrySVG = `
+        <path d="M134,274 Q160,290 186,274" fill="none" stroke="#eef6ff" stroke-width="4" stroke-dasharray="3 3"/>
+        <polygon points="160,286 165,294 160,302 155,294" fill="#ffffff" stroke="#b9d9ff" stroke-width="1"/>
+        <circle cx="98" cy="186" r="4" fill="#ffffff"/>
+        <circle cx="222" cy="186" r="4" fill="#ffffff"/>
+      `;
+    } else if (look.jewelry === "pearls") {
+      jewelrySVG = `
+        <path d="M132,276 Q160,298 188,276" fill="none" stroke="#f7f1e6" stroke-width="5" stroke-dasharray="1 7" stroke-linecap="round"/>
+        <ellipse cx="98" cy="189" rx="4" ry="6" fill="#f7f1e6"/>
+        <ellipse cx="222" cy="189" rx="4" ry="6" fill="#f7f1e6"/>
+      `;
+    } else if (look.jewelry === "gold") {
+      jewelrySVG = `
+        <path d="M132,275 Q160,295 188,275" fill="none" stroke="#e8c374" stroke-width="2.5"/>
+        <path d="M126,282 Q160,316 194,282" fill="none" stroke="#d4a64a" stroke-width="2.5"/>
+        <circle cx="160" cy="306" r="5" fill="#f3d796"/>
+        <circle cx="98" cy="188" r="6" fill="none" stroke="#e8c374" stroke-width="2"/>
+        <circle cx="222" cy="188" r="6" fill="none" stroke="#e8c374" stroke-width="2"/>
+      `;
+    } else if (look.jewelry === "tiara") {
+      jewelrySVG = `
+        <path d="M122,82 Q160,64 198,82 L188,68 L174,76 L160,54 L146,76 L132,68 Z" fill="url(#tiaraGrad-${uid})" stroke="#ffffff" stroke-width="0.8"/>
+        <polygon points="98,184 102,193 98,200 94,193" fill="#ffffff"/>
+        <polygon points="222,184 226,193 222,200 218,193" fill="#ffffff"/>
+      `;
+    }
+
+    return `
+      <svg viewBox="0 0 320 480" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="skinGrad-${uid}" cx="50%" cy="38%" r="60%">
+            <stop offset="0%" stop-color="${s.base}"/>
+            <stop offset="78%" stop-color="${s.base}"/>
+            <stop offset="100%" stop-color="${s.shadow}"/>
+          </radialGradient>
+          <linearGradient id="hairGrad-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${h.hi}"/>
+            <stop offset="45%" stop-color="${h.main}"/>
+            <stop offset="100%" stop-color="#0f0c10"/>
+          </linearGradient>
+          <linearGradient id="tiaraGrad-${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#dce8f7"/>
+            <stop offset="50%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#d8b46a"/>
+          </linearGradient>
+          <filter id="makeupBlur-${uid}" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="5.5"/>
+          </filter>
+          <filter id="softShadow-${uid}" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.5"/>
+          </filter>
+        </defs>
+
+        <!-- Back Hair -->
+        ${backHair}
+
+        <!-- Neck & Shoulders -->
+        <path d="M138,225 L134,284 C105,295 72,306 58,334 L50,480 L270,480 L262,334 C248,306 215,295 186,284 L182,225 Z" fill="
